@@ -1,0 +1,55 @@
+@startuml Успешное_оформление_заказа
+actor Покупатель
+participant "Мобильное приложение" as mobile
+participant "NGINX API Gateway" as gateway
+participant "Сервис заказов" as orders
+queue "orders.events" as order_topic
+participant "Сервис склада" as inventory
+queue "inventory.events" as inventory_topic
+participant "Сервис оплаты" as payment
+participant "Платёжный шлюз" as payment_gateway
+queue "payments.events" as payment_topic
+participant "Сервис доставки" as delivery
+participant "Логистическая служба" as logistics
+queue "delivery.events" as delivery_topic
+participant "Сервис уведомлений" as notifications
+actor "Продавец" as seller
+
+Покупатель -> mobile: Подтверждает заказ
+mobile -> gateway: POST /orders
+gateway -> orders: Создать заказ
+orders -> orders: Сохраняет заказ\nCREATED
+orders -> order_topic: OrderCreated
+gateway --> mobile: 202 Accepted, orderId
+
+order_topic -> inventory: OrderCreated
+inventory -> inventory: Проверяет и резервирует товары
+inventory -> inventory_topic: StockReserved
+inventory_topic -> orders: StockReserved
+orders -> orders: Статус AWAITING_PAYMENT
+inventory_topic -> payment: StockReserved
+payment -> payment_gateway: Провести платёж
+payment_gateway --> payment: Оплата успешна
+payment -> payment_topic: PaymentSucceeded
+
+payment_topic -> orders: PaymentSucceeded
+orders -> orders: Статус PAID
+payment_topic -> delivery: PaymentSucceeded
+delivery -> logistics: Создать заявку на доставку
+logistics --> delivery: deliveryId, trackNumber
+delivery -> delivery_topic: DeliveryCreated
+delivery_topic -> orders: DeliveryCreated
+orders -> orders: Статус PREPARING_FOR_DELIVERY
+orders -> order_topic: OrderConfirmed
+
+order_topic -> notifications: OrderConfirmed
+notifications -> Покупатель: Заказ оформлен
+notifications -> seller: Поступил новый заказ
+
+logistics -> delivery: Новый статус доставки
+delivery -> delivery_topic: DeliveryStatusChanged
+delivery_topic -> orders: DeliveryStatusChanged
+orders -> orders: Обновляет статус заказа
+delivery_topic -> notifications: DeliveryStatusChanged
+notifications -> Покупатель: Статус доставки изменён
+@enduml

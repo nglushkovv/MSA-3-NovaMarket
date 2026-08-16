@@ -1,0 +1,88 @@
+@startuml Ошибочные_сценарии_оформления
+participant "Сервис заказов" as orders
+queue "orders.events" as order_topic
+participant "Сервис склада" as inventory
+queue "inventory.events" as inventory_topic
+participant "Сервис оплаты" as payment
+participant "Платёжный шлюз" as payment_gateway
+queue "payments.events" as payment_topic
+participant "Сервис доставки" as delivery
+participant "Логистическая служба" as logistics
+queue "delivery.events" as delivery_topic
+participant "Сервис уведомлений" as notifications
+actor "Покупатель" as buyer
+actor "Продавец" as seller
+
+== Товаров недостаточно ==
+orders -> order_topic: OrderCreated
+order_topic -> inventory: OrderCreated
+inventory -> inventory: Проверяет остатки
+inventory -> inventory_topic: StockReservationFailed
+inventory_topic -> orders: StockReservationFailed
+orders -> orders: Статус CANCELLED
+orders -> order_topic: OrderCancelled
+order_topic -> notifications: OrderCancelled
+notifications -> buyer: Заказ отменён
+
+newpage Ошибка оплаты
+orders -> order_topic: OrderCreated
+order_topic -> inventory: OrderCreated
+inventory -> inventory_topic: StockReserved
+inventory_topic -> payment: StockReserved
+payment -> payment_gateway: Провести платёж
+payment_gateway --> payment: Платёж отклонён
+payment -> payment_topic: PaymentFailed
+payment_topic -> inventory: PaymentFailed
+inventory -> inventory: Снимает резерв
+inventory -> inventory_topic: StockReleased
+payment_topic -> orders: PaymentFailed
+inventory_topic -> orders: StockReleased
+orders -> orders: Статус CANCELLED
+orders -> order_topic: OrderCancelled
+order_topic -> notifications: OrderCancelled
+notifications -> buyer: Заказ отменён
+
+newpage Ошибка создания доставки
+orders -> order_topic: OrderCreated
+order_topic -> inventory: OrderCreated
+inventory -> inventory_topic: StockReserved
+inventory_topic -> payment: StockReserved
+payment -> payment_gateway: Провести платёж
+payment_gateway --> payment: Оплата успешна
+payment -> payment_topic: PaymentSucceeded
+payment_topic -> delivery: PaymentSucceeded
+delivery -> logistics: Создать заявку на доставку
+logistics --> delivery: Ошибка
+delivery -> delivery_topic: DeliveryCreationFailed
+
+par Возврат оплаты
+  delivery_topic -> payment: DeliveryCreationFailed
+  payment -> payment_gateway: Вернуть деньги
+  alt Возврат выполнен
+    payment_gateway --> payment: Успешный возврат
+    payment -> payment_topic: RefundSucceeded
+  else Ошибка возврата
+    payment_gateway --> payment: Ошибка
+    payment -> payment_topic: RefundFailed
+  end
+else Снятие резерва
+  delivery_topic -> inventory: DeliveryCreationFailed
+  inventory -> inventory: Снимает резерв
+  inventory -> inventory_topic: StockReleased
+end
+
+inventory_topic -> orders: StockReleased
+alt RefundSucceeded
+  payment_topic -> orders: RefundSucceeded
+  orders -> orders: Статус CANCELLED
+  orders -> order_topic: OrderCancelled
+  order_topic -> notifications: OrderCancelled
+  notifications -> buyer: Заказ отменён, деньги возвращены
+  notifications -> seller: Заказ отменён
+else RefundFailed
+  payment_topic -> orders: RefundFailed
+  orders -> orders: Статус REFUND_REQUIRED
+  payment_topic -> notifications: RefundFailed
+  notifications -> buyer: Возврат задержан
+end
+@enduml
