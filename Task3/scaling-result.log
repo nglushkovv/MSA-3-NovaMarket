@@ -1,0 +1,13 @@
+NAME                                 READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/booking-service      1/1     1            1           4d
+deployment.apps/booking-service-v2   1/1     1            1           4d
+deployment.apps/scaletestapp         2/2     2            2           87m
+
+NAME                                      READY   STATUS    RESTARTS        AGE
+pod/booking-service-59bdf66f85-xvh52      2/2     Running   1 (90m ago)     4d
+pod/booking-service-v2-696f9c99db-hh44p   2/2     Running   1 (90m ago)     4d
+pod/scaletestapp-6c946c79bd-r9f7m         1/1     Running   1 (4m20s ago)   11m
+pod/scaletestapp-6c946c79bd-s4bxm         1/1     Running   0               3m50s
+
+NAME                                               REFERENCE                 TARGETS           MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/scaletestapp   Deployment/scaletestapp   memory: 60%/80%   1         10        2          87m

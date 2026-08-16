@@ -1,0 +1,20 @@
+NAME           REFERENCE                 TARGETS           MINPODS   MAXPODS   REPLICAS   AGE
+scaletestapp   Deployment/scaletestapp   memory: 60%/80%   1         10        1          58m
+scaletestapp   Deployment/scaletestapp   memory: 60%/80%   1         10        1          58m
+scaletestapp   Deployment/scaletestapp   memory: 60%/80%   1         10        1          59m
+scaletestapp   Deployment/scaletestapp   memory: 60%/80%   1         10        1          60m
+scaletestapp   Deployment/scaletestapp   memory: 60%/80%   1         10        1          61m
+scaletestapp   Deployment/scaletestapp   memory: 60%/80%   1         10        1          62m
+scaletestapp   Deployment/scaletestapp   memory: 60%/80%   1         10        1          63m
+scaletestapp   Deployment/scaletestapp   memory: 60%/80%   1         10        1          64m
+scaletestapp   Deployment/scaletestapp   memory: 60%/80%   1         10        1          65m
+scaletestapp   Deployment/scaletestapp   memory: 60%/80%   1         10        1          67m
+scaletestapp   Deployment/scaletestapp   memory: 60%/80%   1         10        1          69m
+NAME           REFERENCE                 TARGETS                 MINPODS   MAXPODS   REPLICAS   AGE
+scaletestapp   Deployment/scaletestapp   memory: <unknown>/80%   1         10        1          75m
+scaletestapp   Deployment/scaletestapp   memory: 15%/80%         1         10        1          76m
+NAME           REFERENCE                 TARGETS           MINPODS   MAXPODS   REPLICAS   AGE
+scaletestapp   Deployment/scaletestapp   memory: 15%/80%   1         10        1          82m
+scaletestapp   Deployment/scaletestapp   memory: 104%/80%   1         10        1          83m
+scaletestapp   Deployment/scaletestapp   memory: 104%/80%   1         10        2          83m
+scaletestapp   Deployment/scaletestapp   memory: 60%/80%    1         10        2          84m
